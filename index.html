@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amul Kool Rose - Interactive Scroll Experience</title>
+  <meta name="description" content="Experience the dynamic splash of Amul Kool Rose flavored milk in an interactive 3D frame-by-frame scroll animation.">
+  
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800;900&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#E91E63", // Pink to match rose
+            "background-light": "#FDF2F8", // Very light pink
+            "background-dark": "#1F2937", // Dark gray
+            "text-light": "#111827",
+            "text-dark": "#F9FAFB",
+            "card-light": "#FFFFFF",
+            "card-dark": "#374151"
+          },
+          fontFamily: {
+            display: ["Poppins", "sans-serif"],
+            body: ["Inter", "sans-serif"],
+          },
+          borderRadius: {
+            DEFAULT: "0.5rem",
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Custom Animation Styles -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark antialiased transition-colors duration-300">
+  <!-- Preloader Screen -->
+  <div id="preloader" class="preloader">
+    <div class="loader-content">
+      <img src="amul-official-circle.png" alt="Amul Logo" class="w-16 h-16 mx-auto mb-3 rounded-full shadow-lg border border-pink-500/30">
+      <div class="brand-badge">AMUL KOOL</div>
+      <h1 class="loader-title">Crafting Pure Refreshment</h1>
+      <div class="progress-container">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+      <div class="loader-meta">
+        <span id="loader-percentage">0%</span>
+        <span id="loader-status">Preloading High-Res Frames (0 / 255)...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App Header Navigation -->
+  <header class="navbar">
+    <div class="nav-brand">
+      <img src="amul-official-circle.png" alt="Amul Logo" class="nav-official-logo" style="width: 2cm; height: 2cm;">
+      <span class="brand-text">Amul <span class="brand-highlight">KOOL</span></span>
+    </div>
+    <nav class="nav-links">
+      <a href="#animation-container" class="nav-link active">Animation</a>
+      <a href="#why-choose" class="nav-link">Why Kool</a>
+      <a href="#flavors-section" class="nav-link">Flavors</a>
+      <a href="#store-locator" class="nav-link">Store Locator</a>
+    </nav>
+  </header>
+
+  <!-- Sticky Canvas Scroll Section -->
+  <div id="animation-container" class="scroll-track">
+    <div class="sticky-viewport">
+      <canvas id="hero-canvas"></canvas>
+
+      <!-- Top Hero Branding Overlay (Fades out by 30% scroll progress) -->
+      <div id="scroll-hero-header" class="scroll-hero-header">
+        <h1 class="hero-headline">Amul Kool</h1>
+        <span class="hero-subheadline">The Taste of India</span>
+      </div>
+
+      <!-- Overlay Narrative Content Cards -->
+      <div class="narrative-overlay">
+        <!-- Step 1 -->
+        <div class="story-card" id="card-1" data-frame-start="1" data-frame-end="50">
+          <span class="tag">PURE DAIRY CRAFTSMANSHIP</span>
+          <h2>The Awakening of Flavor</h2>
+          <p>Watch rich, wholesome milk swirl in motion—blended with the soothing essence of fresh damask roses.</p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="story-card" id="card-2" data-frame-start="51" data-frame-end="130">
+          <span class="tag">DYNAMIC SPLASH</span>
+          <h2>Sculpted in Liquid Motion</h2>
+          <p>Every drop is a symphony of chilled sweetness, perfectly balanced for instant rejuvenation on hot summer days.</p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="story-card" id="card-3" data-frame-start="131" data-frame-end="195">
+          <span class="tag">AMUL KOOL ROSE</span>
+          <h2>Iconic Taste. Unmatched Quality.</h2>
+          <p>Encapsulating India's favorite flavored milk in a pristine bottle designed to keep every sip as fresh as the first.</p>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="story-card" id="card-4" data-frame-start="196" data-frame-end="255">
+          <span class="tag">REFRESHMENT REDEFINED</span>
+          <h2>Always Kool. Always Amul.</h2>
+          <p>Packed with calcium, protein, and essential nutrients. Experience the taste of genuine happiness today.</p>
+          <div class="card-actions">
+            <a href="#flavors-section" class="cta-btn primary inline-block text-center">Explore Products</a>
+            <button class="cta-btn secondary" id="replay-btn">Replay Animation</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating Control HUD Bar -->
+      <div class="control-hud">
+        <button id="play-pause-btn" class="hud-btn" title="Toggle Auto Play">
+          <span class="hud-icon" id="play-icon">▶</span>
+          <span id="play-text">Auto Play</span>
+        </button>
+
+        <div class="scrub-container">
+          <input type="range" id="frame-scrubber" min="1" max="255" value="1" step="1">
+          <div class="scrub-track-fill" id="scrub-fill"></div>
+        </div>
+
+        <div class="frame-counter">
+          <span id="current-frame-num">001</span> <span class="dim">/ 255</span>
+        </div>
+
+        <div class="quick-nav">
+          <button class="chip-btn" data-jump="1">Start</button>
+          <button class="chip-btn" data-jump="90">Splash</button>
+          <button class="chip-btn" data-jump="180">Bottle</button>
+          <button class="chip-btn" data-jump="255">End</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STITCH INTEGRATED SECTIONS (BELOW SCROLL ANIMATION) -->
+
+  <!-- Why Choose Amul Kool Rose Section (From Stitch) -->
+  <section id="why-choose" class="py-16 sm:py-24 bg-background-light dark:bg-background-dark border-t border-pink-100/50 dark:border-gray-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16">
+        <h2 class="text-base text-primary font-semibold tracking-wide uppercase">Why Choose Amul Kool Rose</h2>
+        <p class="mt-2 text-3xl leading-8 font-extrabold tracking-tight text-gray-900 dark:text-white sm:text-4xl">
+          A Symphony of Taste and Purity
+        </p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="bg-card-light dark:bg-card-dark rounded-2xl shadow-md hover:shadow-xl transition-shadow duration-300 p-8 text-center flex flex-col items-center border border-pink-100 dark:border-gray-700">
+          <div class="flex items-center justify-center h-16 w-16 rounded-full bg-pink-100 dark:bg-pink-900/30 text-primary mb-6">
+            <span class="material-icons text-3xl">water_drop</span>
+          </div>
+          <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3">Real Milk Goodness</h3>
+          <p class="text-gray-600 dark:text-gray-400">
+            Made with pure, fresh Amul milk, delivering essential nutrients and a rich, creamy texture in every sip.
+          </p>
+        </div>
+        <div class="bg-card-light dark:bg-card-dark rounded-2xl shadow-md hover:shadow-xl transition-shadow duration-300 p-8 text-center flex flex-col items-center border border-pink-100 dark:border-gray-700">
+          <div class="flex items-center justify-center h-16 w-16 rounded-full bg-pink-100 dark:bg-pink-900/30 text-primary mb-6">
+            <span class="material-icons text-3xl">spa</span>
+          </div>
+          <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3">Natural Rose Aroma</h3>
+          <p class="text-gray-600 dark:text-gray-400">
+            Infused with the delicate and refreshing essence of real roses to uplift your mood instantly.
+          </p>
+        </div>
+        <div class="bg-card-light dark:bg-card-dark rounded-2xl shadow-md hover:shadow-xl transition-shadow duration-300 p-8 text-center flex flex-col items-center border border-pink-100 dark:border-gray-700">
+          <div class="flex items-center justify-center h-16 w-16 rounded-full bg-pink-100 dark:bg-pink-900/30 text-primary mb-6">
+            <span class="material-icons text-3xl">ac_unit</span>
+          </div>
+          <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3">Perfectly Chilled</h3>
+          <p class="text-gray-600 dark:text-gray-400">
+            The ultimate thirst quencher, best enjoyed chilled for a truly revitalizing experience on a warm day.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Flavors Range Showcase Section -->
+  <section id="flavors-section" class="py-16 sm:py-24 bg-pink-50/50 dark:bg-gray-900/60 border-t border-pink-100/50 dark:border-gray-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16">
+        <h2 class="text-base text-primary font-semibold tracking-wide uppercase">EXPLORE THE KOOL RANGE</h2>
+        <p class="mt-2 text-3xl leading-8 font-extrabold tracking-tight text-gray-900 dark:text-white sm:text-4xl">
+          A Flavor For Every Mood
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="bg-card-light dark:bg-card-dark rounded-2xl p-6 border border-pink-200 dark:border-pink-900/40 shadow-sm hover:shadow-lg transition-all duration-300 relative flex flex-col items-center text-center group">
+          <span class="absolute top-4 right-4 bg-pink-100 text-pink-700 dark:bg-pink-900/50 dark:text-pink-300 text-xs font-bold px-2.5 py-1 rounded-full z-10">Most Popular</span>
+          <div class="bottle-preview-wrapper mb-4 h-48 w-full flex items-center justify-center relative overflow-hidden rounded-xl bg-pink-500/5 p-2">
+            <img src="amul-kool-rose-bottle.png" alt="Amul Kool Rose Bottle" class="h-44 max-h-full object-contain filter drop-shadow-md transform group-hover:scale-105 transition-transform duration-300">
+          </div>
+          <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">Kool Rose</h3>
+          <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Classic soothing rose flavor combined with creamy chilled milk.</p>
+          <span class="inline-block bg-pink-50 dark:bg-pink-950 text-primary text-xs font-semibold px-3 py-1 rounded-full border border-pink-200 dark:border-pink-800 mt-auto">Rose Extract</span>
+        </div>
+
+        <div class="bg-card-light dark:bg-card-dark rounded-2xl p-6 border border-yellow-200 dark:border-yellow-900/40 shadow-sm hover:shadow-lg transition-all duration-300 relative flex flex-col items-center text-center group">
+          <span class="absolute top-4 right-4 bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300 text-xs font-bold px-2.5 py-1 rounded-full z-10">Royal Taste</span>
+          <div class="bottle-preview-wrapper mb-4 h-48 w-full flex items-center justify-center relative overflow-hidden rounded-xl bg-amber-500/5 p-2">
+            <img src="amul-kool-kesar-bottle.png" alt="Amul Kool Kesar Bottle" class="h-44 max-h-full object-contain filter drop-shadow-md transform group-hover:scale-105 transition-transform duration-300">
+          </div>
+          <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">Kool Kesar</h3>
+          <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Enriched with royal saffron strands for a luxurious experience.</p>
+          <span class="inline-block bg-amber-50 dark:bg-amber-950 text-amber-600 text-xs font-semibold px-3 py-1 rounded-full border border-amber-200 dark:border-amber-800 mt-auto">Pure Saffron</span>
+        </div>
+
+        <div class="bg-card-light dark:bg-card-dark rounded-2xl p-6 border border-emerald-200 dark:border-emerald-900/40 shadow-sm hover:shadow-lg transition-all duration-300 relative flex flex-col items-center text-center group">
+          <span class="absolute top-4 right-4 bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300 text-xs font-bold px-2.5 py-1 rounded-full z-10">Aromatic</span>
+          <div class="bottle-preview-wrapper mb-4 h-48 w-full flex items-center justify-center relative overflow-hidden rounded-xl bg-emerald-500/5 p-2">
+            <img src="amul-kool-elaichi-bottle.png" alt="Amul Kool Elaichi Bottle" class="h-44 max-h-full object-contain filter drop-shadow-md transform group-hover:scale-105 transition-transform duration-300">
+          </div>
+          <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">Kool Elaichi</h3>
+          <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Infused with crushed green cardamom for a fragrant burst.</p>
+          <span class="inline-block bg-emerald-50 dark:bg-emerald-950 text-emerald-600 text-xs font-semibold px-3 py-1 rounded-full border border-emerald-200 dark:border-emerald-800 mt-auto">Cardamom</span>
+        </div>
+
+        <div class="bg-card-light dark:bg-card-dark rounded-2xl p-6 border border-orange-200 dark:border-orange-900/40 shadow-sm hover:shadow-lg transition-all duration-300 relative flex flex-col items-center text-center group">
+          <span class="absolute top-4 right-4 bg-orange-100 text-orange-700 dark:bg-orange-900/50 dark:text-orange-300 text-xs font-bold px-2.5 py-1 rounded-full z-10">Nutritious</span>
+          <div class="bottle-preview-wrapper mb-4 h-48 w-full flex items-center justify-center relative overflow-hidden rounded-xl bg-orange-500/5 p-2">
+            <img src="amul-kool-badam-bottle.png" alt="Amul Kool Badam Bottle" class="h-44 max-h-full object-contain filter drop-shadow-md transform group-hover:scale-105 transition-transform duration-300">
+          </div>
+          <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">Kool Badam</h3>
+          <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Generous real almond bits packed into wholesome milk.</p>
+          <span class="inline-block bg-orange-50 dark:bg-orange-950 text-orange-600 text-xs font-semibold px-3 py-1 rounded-full border border-orange-200 dark:border-orange-800 mt-auto">Real Almonds</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Store Locator Search Section (From Stitch Store Locator Screen) -->
+  <section id="store-locator" class="py-16 sm:py-24 bg-background-light dark:bg-background-dark border-t border-pink-100/50 dark:border-gray-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12">
+        <h2 class="text-base text-primary font-semibold tracking-wide uppercase">WHERE TO BUY</h2>
+        <p class="mt-2 text-3xl font-extrabold tracking-tight text-gray-900 dark:text-white sm:text-4xl font-display">
+          Find a <span class="text-primary">Bottle</span> Near You
+        </p>
+        <p class="mt-4 max-w-2xl mx-auto text-lg text-gray-600 dark:text-gray-400">
+          Locate the nearest store to enjoy the refreshing taste of chilled Amul Kool Rose.
+        </p>
+        <div class="mt-8 max-w-xl mx-auto">
+          <form class="sm:flex" onsubmit="event.preventDefault();">
+            <label class="sr-only" for="location-search">Search location</label>
+            <div class="relative flex-1">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <span class="material-icons text-gray-400">search</span>
+              </div>
+              <input class="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-md leading-5 bg-white dark:bg-gray-800 dark:border-gray-600 placeholder-gray-500 focus:outline-none focus:ring-primary focus:border-primary sm:text-sm text-gray-900 dark:text-white" id="location-search" name="location" placeholder="Enter your city or zip code" type="text"/>
+            </div>
+            <button class="mt-3 w-full inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-primary hover:bg-pink-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm transition-colors duration-200" type="submit">
+              Search Stores
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="flex flex-col lg:flex-row gap-8">
+        <div class="w-full lg:w-1/3 flex flex-col gap-4">
+          <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">Nearby Stores</h3>
+          
+          <div class="bg-card-light dark:bg-card-dark rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-5 hover:shadow-md transition-shadow duration-200">
+            <div class="flex justify-between items-start">
+              <div>
+                <h4 class="text-lg font-semibold text-gray-900 dark:text-white">Amul Parlour</h4>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">123 Dairy Road, City Center</p>
+              </div>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                In Stock
+              </span>
+            </div>
+            <div class="mt-4 flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
+              <span class="flex items-center gap-1"><span class="material-icons text-[18px]">directions</span> 0.5 miles</span>
+              <span class="flex items-center gap-1"><span class="material-icons text-[18px]">schedule</span> Open until 9 PM</span>
+            </div>
+          </div>
+
+          <div class="bg-card-light dark:bg-card-dark rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-5 hover:shadow-md transition-shadow duration-200">
+            <div class="flex justify-between items-start">
+              <div>
+                <h4 class="text-lg font-semibold text-gray-900 dark:text-white">Reliance Fresh</h4>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">456 Market Square, West End</p>
+              </div>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                In Stock
+              </span>
+            </div>
+            <div class="mt-4 flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
+              <span class="flex items-center gap-1"><span class="material-icons text-[18px]">directions</span> 1.2 miles</span>
+              <span class="flex items-center gap-1"><span class="material-icons text-[18px]">schedule</span> Open until 10 PM</span>
+            </div>
+          </div>
+
+          <div class="bg-card-light dark:bg-card-dark rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-5 hover:shadow-md transition-shadow duration-200">
+            <div class="flex justify-between items-start">
+              <div>
+                <h4 class="text-lg font-semibold text-gray-900 dark:text-white">BigBasket Kiosk</h4>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">789 Tech Park Mall</p>
+              </div>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200">
+                Limited Stock
+              </span>
+            </div>
+            <div class="mt-4 flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
+              <span class="flex items-center gap-1"><span class="material-icons text-[18px]">directions</span> 2.5 miles</span>
+              <span class="flex items-center gap-1"><span class="material-icons text-[18px]">schedule</span> Open until 8 PM</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="w-full lg:w-2/3 min-h-[360px] bg-pink-100/40 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 relative overflow-hidden flex items-center justify-center">
+          <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(circle at 2px 2px, rgba(233,30,99,0.3) 1px, transparent 0); background-size: 24px 24px;"></div>
+          <div class="absolute top-1/4 left-1/3 flex flex-col items-center">
+            <span class="material-icons text-primary text-4xl drop-shadow-md">location_on</span>
+          </div>
+          <div class="absolute top-1/2 left-2/3 flex flex-col items-center">
+            <span class="material-icons text-primary text-4xl drop-shadow-md">location_on</span>
+          </div>
+          <div class="absolute bottom-1/3 right-1/4 flex flex-col items-center">
+            <span class="material-icons text-primary text-4xl drop-shadow-md">location_on</span>
+          </div>
+          <div class="text-center p-6 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm rounded-xl shadow-lg z-10 border border-pink-100 dark:border-gray-700">
+            <span class="material-icons text-primary text-5xl mb-2">map</span>
+            <h4 class="text-lg font-bold text-gray-900 dark:text-white">Interactive Store Map</h4>
+            <p class="text-sm text-gray-600 dark:text-gray-400">Click on any store above to get instant directions.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Banner Section (From Stitch) -->
+  <section class="bg-primary text-white py-12 px-4 sm:px-6 lg:py-16 lg:px-8">
+    <div class="max-w-7xl mx-auto lg:flex lg:items-center lg:justify-between">
+      <h2 class="text-3xl font-extrabold tracking-tight sm:text-4xl">
+        <span class="block">Ready to taste the magic?</span>
+        <span class="block text-pink-200">Grab your Amul Kool Rose today.</span>
+      </h2>
+      <div class="mt-8 flex lg:mt-0 lg:flex-shrink-0">
+        <div class="inline-flex rounded-md shadow">
+          <a href="#store-locator" class="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-bold rounded-md text-primary bg-white hover:bg-pink-50 transition-colors">
+            Find a Store
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Full Stitch Footer -->
+  <footer class="bg-card-light dark:bg-card-dark border-t border-gray-200 dark:border-gray-800">
+    <div class="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+      <div class="xl:grid xl:grid-cols-3 xl:gap-8">
+        <div class="space-y-8 xl:col-span-1">
+          <a class="font-bold text-2xl text-primary flex items-center gap-2" href="#">
+            <span class="material-icons">local_drink</span>
+            Amul Kool
+          </a>
+          <p class="text-gray-500 dark:text-gray-400 text-base">
+            Refreshing India with pure milk and delicious flavors since decades. The taste of India.
+          </p>
+          <div class="flex space-x-6">
+            <a class="text-gray-400 hover:text-primary dark:hover:text-primary transition-colors" href="#">
+              <span class="sr-only">Facebook</span>
+              <svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24">
+                <path clip-rule="evenodd" d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" fill-rule="evenodd"></path>
+              </svg>
+            </a>
+            <a class="text-gray-400 hover:text-primary dark:hover:text-primary transition-colors" href="#">
+              <span class="sr-only">Instagram</span>
+              <svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24">
+                <path clip-rule="evenodd" d="M12.315 2c2.43 0 2.784.013 3.808.06 1.064.049 1.791.218 2.427.465a4.902 4.902 0 011.772 1.153 4.902 4.902 0 011.153 1.772c.247.636.416 1.363.465 2.427.048 1.067.06 1.407.06 4.123v.08c0 2.643-.012 2.987-.06 4.043-.049 1.064-.218 1.791-.465 2.427a4.902 4.902 0 01-1.153 1.772 4.902 4.902 0 01-1.772 1.153c-.636.247-1.363.416-2.427.465-1.067.048-1.407.06-4.123.06h-.08c-2.643 0-2.987-.012-4.043-.06-1.064-.049-1.791-.218-2.427-.465a4.902 4.902 0 01-1.772-1.153 4.902 4.902 0 01-1.153-1.772c-.247-.636-.416-1.363-.465-2.427-.047-1.024-.06-1.379-.06-3.808v-.63c0-2.43.013-2.784.06-3.808.049-1.064.218-1.791.465-2.427a4.902 4.902 0 011.153-1.772A4.902 4.902 0 015.45 2.525c.636-.247 1.363-.416 2.427-.465C8.901 2.013 9.256 2 11.685 2h.63zm-.081 1.802h-.468c-2.456 0-2.784.011-3.807.058-.975.045-1.504.207-1.857.344-.467.182-.8.398-1.15.748-.35.35-.566.683-.748 1.15-.137.353-.3.882-.344 1.857-.047 1.023-.058 1.351-.058 3.807v.468c0 2.456.011 2.784.058 3.807.045.975.207 1.504.344 1.857.182.466.399.8.748 1.15.35.35.683.566 1.15.748.353.137.882.3 1.857.344 1.054.048 1.37.058 4.041.058h.08c2.597 0 2.917-.01 3.96-.058.976-.045 1.505-.207 1.858-.344.466-.182.8-.398 1.15-.748.35-.35.566-.683.748-1.15.137-.353.3-.882.344-1.857.048-1.055.058-1.37.058-4.041v-.08c0-2.597-.01-2.917-.058-3.96-.045-.976-.207-1.505-.344-1.858a3.097 3.097 0 00-.748-1.15 3.098 3.098 0 00-1.15-.748c-.353-.137-.882-.3-1.857-.344-1.023-.047-1.351-.058-3.807-.058zM12 6.865a5.135 5.135 0 110 10.27 5.135 5.135 0 010-10.27zm0 1.802a3.333 3.333 0 100 6.666 3.333 3.333 0 000-6.666zm5.338-3.205a1.2 1.2 0 110 2.4 1.2 1.2 0 010-2.4z" fill-rule="evenodd"></path>
+              </svg>
+            </a>
+          </div>
+        </div>
+        <div class="mt-12 grid grid-cols-2 gap-8 xl:mt-0 xl:col-span-2">
+          <div class="md:grid md:grid-cols-2 md:gap-8">
+            <div>
+              <h3 class="text-sm font-semibold text-gray-900 dark:text-white tracking-wider uppercase">Products</h3>
+              <ul class="mt-4 space-y-4">
+                <li><a class="text-base text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary transition-colors" href="#flavors-section">Kool Rose</a></li>
+                <li><a class="text-base text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary transition-colors" href="#flavors-section">Kool Kesar</a></li>
+                <li><a class="text-base text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary transition-colors" href="#flavors-section">Kool Elaichi</a></li>
+                <li><a class="text-base text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary transition-colors" href="#flavors-section">Kool Badam</a></li>
+              </ul>
+            </div>
+            <div class="mt-12 md:mt-0">
+              <h3 class="text-sm font-semibold text-gray-900 dark:text-white tracking-wider uppercase">Support</h3>
+              <ul class="mt-4 space-y-4">
+                <li><a class="text-base text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary transition-colors" href="#">FAQ</a></li>
+                <li><a class="text-base text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary transition-colors" href="#">Contact Us</a></li>
+                <li><a class="text-base text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary transition-colors" href="#store-locator">Store Locator</a></li>
+              </ul>
+            </div>
+          </div>
+          <div class="md:grid md:grid-cols-2 md:gap-8">
+            <div>
+              <h3 class="text-sm font-semibold text-gray-900 dark:text-white tracking-wider uppercase">Company</h3>
+              <ul class="mt-4 space-y-4">
+                <li><a class="text-base text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary transition-colors" href="#why-choose">About</a></li>
+                <li><a class="text-base text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary transition-colors" href="#">Blog</a></li>
+                <li><a class="text-base text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary transition-colors" href="#">Careers</a></li>
+              </ul>
+            </div>
+            <div class="mt-12 md:mt-0">
+              <h3 class="text-sm font-semibold text-gray-900 dark:text-white tracking-wider uppercase">Legal</h3>
+              <ul class="mt-4 space-y-4">
+                <li><a class="text-base text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary transition-colors" href="#">Privacy Policy</a></li>
+                <li><a class="text-base text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary transition-colors" href="#">Terms of Service</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="mt-12 border-t border-gray-200 dark:border-gray-800 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <img src="amul-official-circle.png" alt="Amul - The Taste of India" class="w-8 h-8 rounded-full shadow">
+          <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Amul - The Taste of India</span>
+        </div>
+        <p class="text-xs text-gray-500 dark:text-gray-400">
+          &copy; 2026 Gujarat Cooperative Milk Marketing Federation Ltd. (AMUL KOOL). All rights reserved.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
